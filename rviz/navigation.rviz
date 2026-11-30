@@ -1,0 +1,67 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Map
+      Enabled: true
+      Alpha: 1
+      Draw Behind: true
+      Topic:
+        Value: /map
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Path
+      Name: Planned route
+      Enabled: true
+      Alpha: 1
+      Color: 38; 115; 240
+      Line Style: Billboards
+      Line Width: 0.045
+      Pose Style: None
+      Topic:
+        Value: /plan
+    - Class: rviz_default_plugins/Polygon
+      Name: Robot footprint
+      Enabled: true
+      Color: 243; 142; 35
+      Alpha: 1
+      Topic:
+        Value: /local_costmap/published_footprint
+    - Class: rviz_default_plugins/TF
+      Name: Robot heading
+      Enabled: true
+      Show Arrows: false
+      Show Axes: true
+      Show Names: false
+      Marker Scale: 0.7
+      Frames:
+        All Enabled: false
+        base_link:
+          Value: true
+  Global Options:
+    Fixed Frame: map
+    Background Color: 29; 36; 45
+    Frame Rate: 20
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetInitialPose
+    - Class: rviz_default_plugins/SetGoal
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Target Frame: map
+      Angle: 0
+      Scale: 72
+      X: 1.84
+      Y: 0.51
+Window Geometry:
+  Width: 930
+  Height: 670
