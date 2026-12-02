@@ -25,6 +25,7 @@ setup(
     entry_points={
         'console_scripts': [
             'listener = amr_practice.listener:main',
+            'explore_to_goal = amr_practice.explore_to_goal:main',
         ],
     },
 )

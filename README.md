@@ -6,6 +6,8 @@
 
 图中蓝线是 Nav2 在保存的地图上实际算出的路线，橙色轮廓和坐标轴标出小车位置与朝向。
 
+另有**向未知终点探索**演示。指定一个终点后，小车会自己选中途点，边走边用 SLAM 补图，找到路线后再驶向终点。
+
 ## 从新环境开始
 
 在 Ubuntu 24.04（也可用 WSL2）按 [ROS 2 Jazzy 官方安装指南](https://repo.test.ros2.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) 配置软件源并安装 Jazzy。以下命令在 Ubuntu 终端运行：
@@ -112,6 +114,43 @@ ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
 - SLAM 地图在 RViz2 中可见，保存后能从文件重新加载。
 - 导航日志确认多个不同目标到达。地图外目标失败已在练习中手动验收。
 - 实车驱动、硬件急停和实车避障尚未验证。
+
+## 边建图边向终点探索（练习扩展）
+
+`explore_to_goal` 接收地图坐标中的目标点。如果 Nav2 还无法从已知空地规划到终点，就先去一个可达的探索点。探索点靠近已知区域与未知区域的边界，并与边界留出距离。每走完一段，节点等 SLAM 更新地图，再判断能否直接去终点。找到路线后，仍由 Nav2 控制小车。
+
+与使用保存地图的演示分开运行。在每个 Ubuntu 终端加载同一组环境变量，避免两套仿真发到同一个时钟话题：
+
+```bash
+cd ~/ros2-amr-demo
+source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42 GZ_PARTITION=amr_explore
+```
+
+第一终端构建并启动探索仿真：
+
+```bash
+colcon build --packages-select amr_practice
+source install/setup.bash
+ros2 launch ./explore_sim.launch.py
+```
+
+等导航终端显示 `Managed nodes are active` 后，在第二个终端（先执行上面的公共环境设置）运行：
+
+```bash
+source install/setup.bash
+ros2 run amr_practice explore_to_goal --ros-args \
+  -p use_sim_time:=true -p goal_x:=2.8 -p goal_y:=1.9
+```
+
+可另开同一环境的终端运行 `rviz2 -d rviz/navigation.rviz --ros-args -p use_sim_time:=true`，观察地图和路线。目标单位是米，起点附近大约是 `(0.0, 0.0)`。探索程序运行期间，由它负责选目标，RViz2 只用来观察。
+
+- 看到 `Frontier 1` 说明正在先去一个探索点。
+- 看到 `Final goal is now reachable` 说明更新后的地图上可以直接规划到终点。
+- 看到 `Arrived at the final goal` 说明 Nav2 报告到达终点。
+- 找不到路线或达到探索轮数上限时会报告原因。按 Ctrl+C 可请求取消当前任务。
+
+探索启动清单关闭了 Nav2 穿越未知格子的选项，临时目标也需要先通过已知空地的路径检查。这个版本针对仿真练习。Gazebo 实测中，目标 `(2.8, 1.9)` 最初为未知，随后小车先探索再到达。两次试跑分别走了 7 个和 9 个探索点。目标设为地图外的 `(8.0, 8.0)` 且探索轮数上限为 1 时，节点报告达到上限并以失败结束。
 
 ## 许可证
 
